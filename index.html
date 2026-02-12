@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Stilmittel-Quiz</title>
+<style>
+:root {
+  --bg: #0f1923;
+  --surface: #16222f;
+  --card: #1c2e3f;
+  --border: #2a3f54;
+  --accent: #e8c468;
+  --accent-light: rgba(232,196,104,0.12);
+  --text: #e8e0d4;
+  --muted: #7a8fa0;
+  --correct: #4caf7d;
+  --wrong: #e05c5c;
+  --correct-bg: rgba(76,175,125,0.15);
+  --wrong-bg: rgba(224,92,92,0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+/* HOME */
+#home { text-align: center; padding: 40px 0 40px; }
+#home .book-icon { font-size: 52px; margin-bottom: 14px; }
+#home h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; color: var(--accent); letter-spacing: -0.02em; line-height: 1.15; font-style: italic; }
+#home .sub { color: var(--muted); font-style: italic; margin-top: 8px; font-size: 0.92rem; }
+.divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 16px auto; }
+
+/* KATEGORIE-FILTER */
+.filter-section { margin-bottom: 20px; text-align: left; }
+.filter-title { color: var(--accent); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+.filter-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 14px; font-family: Georgia, serif; font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+.filter-btn.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+/* MODUS-GRID */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; margin-bottom: 20px; }
+.mode-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 12px; cursor: pointer; transition: border-color 0.18s, background 0.18s, transform 0.18s; text-align: center; -webkit-user-select: none; user-select: none; }
+.mode-card:hover, .mode-card:active { border-color: var(--accent); background: var(--accent-light); transform: translateY(-2px); }
+.mode-card .icon { font-size: 1.7rem; margin-bottom: 7px; }
+.mode-card h3 { color: var(--accent); font-size: 0.88rem; margin-bottom: 3px; }
+.mode-card p { color: var(--muted); font-size: 0.72rem; font-style: italic; }
+.hint-box { background: var(--surface); border-radius: 12px; padding: 14px 18px; border: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; font-style: italic; line-height: 1.6; }
+
+/* QUIZ */
+#quiz { padding-top: 28px; padding-bottom: 40px; }
+.progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.progress-label { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+.score-label { font-size: 1rem; color: var(--accent); }
+.progress-bar { height: 5px; background: var(--surface); border-radius: 3px; overflow: hidden; margin-bottom: 20px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #f4a261); border-radius: 3px; transition: width 0.4s ease; }
+.q-card { background: var(--card); border-radius: 16px; padding: 22px 18px 18px; border: 1px solid var(--border); position: relative; overflow: hidden; margin-bottom: 16px; }
+.q-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), #f4a261); }
+.q-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.q-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 8px; }
+.q-kategorie { display: inline-block; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
+.q-text { font-size: clamp(1.05rem, 3.5vw, 1.32rem); font-weight: 700; line-height: 1.4; color: var(--text); }
+.q-hint { margin-top: 11px; padding: 9px 13px; background: rgba(232,196,104,0.08); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.83rem; color: var(--muted); font-style: italic; }
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt-btn { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 14px 11px; cursor: pointer; font-family: Georgia, serif; font-size: 0.9rem; color: var(--text); text-align: center; line-height: 1.35; min-height: 58px; transition: border-color 0.15s, background 0.15s, color 0.15s; -webkit-user-select: none; user-select: none; }
+.opt-btn:not(.locked):hover, .opt-btn:not(.locked):active { border-color: var(--accent); background: var(--accent-light); }
+.opt-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+.opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+.opt-btn.locked { cursor: default; }
+.feedback-box { margin-top: 16px; padding: 11px 16px; border-radius: 10px; text-align: center; font-style: italic; font-size: 0.92rem; display: none; }
+.feedback-box.correct { background: var(--correct-bg); border: 1px solid var(--correct); color: var(--correct); }
+.feedback-box.wrong { background: var(--wrong-bg); border: 1px solid var(--wrong); color: var(--wrong); }
+.next-btn { display: none; margin: 14px auto 0; background: var(--accent); color: #0f1923; border: none; border-radius: 12px; padding: 13px 38px; font-family: Georgia, serif; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.next-btn.show { display: block; }
+
+/* RESULT */
+#result { text-align: center; padding: 44px 0 40px; }
+#result .trophy { font-size: 60px; margin-bottom: 14px; }
+#result h2 { font-size: 1.9rem; color: var(--accent); font-style: italic; margin-bottom: 8px; }
+#result .score-info { color: var(--muted); font-size: 0.92rem; font-style: italic; margin-bottom: 26px; }
+.wrong-list { background: var(--card); border-radius: 14px; padding: 18px; border: 1px solid var(--border); text-align: left; margin-bottom: 26px; }
+.wrong-list h3 { color: var(--accent); font-size: 0.95rem; margin-bottom: 14px; }
+.wrong-item { padding-bottom: 13px; margin-bottom: 13px; border-bottom: 1px solid var(--border); }
+.wrong-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.wrong-item .sm-name { font-weight: 700; color: var(--text); font-size: 0.93rem; }
+.wrong-item .sm-kat { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+.wrong-item .sm-bsp { color: var(--muted); font-style: italic; font-size: 0.83rem; margin-top: 3px; }
+.wrong-item .sm-wkng { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.wrong-item .sm-chosen { color: var(--wrong); font-size: 0.78rem; margin-top: 4px; }
+.result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-primary { background: var(--accent); color: #0f1923; border: none; border-radius: 12px; padding: 13px 30px; font-family: Georgia, serif; font-weight: 700; font-size: 0.97rem; cursor: pointer; }
+.btn-secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 12px; padding: 13px 30px; font-family: Georgia, serif; font-weight: 700; font-size: 0.97rem; cursor: pointer; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="wrap">
+  <div class="book-icon">&#128218;</div>
+  <h1>Stilmittel-Quiz</h1>
+  <p class="sub">W&auml;hle Kategorien und Spielmodus</p>
+  <div class="divider"></div>
+
+  <div class="filter-section">
+    <div class="filter-title">Kategorien ausw&auml;hlen</div>
+    <div class="filter-grid">
+      <button class="filter-btn active" data-kat="alle" onclick="toggleFilter(this)">Alle</button>
+      <button class="filter-btn" data-kat="Bildlichkeit" onclick="toggleFilter(this)">Bildlichkeit</button>
+      <button class="filter-btn" data-kat="Wortfigur" onclick="toggleFilter(this)">Wortfiguren</button>
+      <button class="filter-btn" data-kat="Satzfigur" onclick="toggleFilter(this)">Satzfiguren</button>
+      <button class="filter-btn" data-kat="Gedankenfigur" onclick="toggleFilter(this)">Gedankenfiguren</button>
+      <button class="filter-btn" data-kat="Klangfigur" onclick="toggleFilter(this)">Klangfiguren</button>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card" onclick="startQuiz('name_from_beispiel')">
+      <div class="icon">&#9997;&#65039;</div>
+      <h3>Beispiel &rarr; Name</h3>
+      <p>Erkenne das Stilmittel am Beispiel</p>
+    </div>
+    <div class="mode-card" onclick="startQuiz('wirkung_from_name')">
+      <div class="icon">&#128161;</div>
+      <h3>Name &rarr; Wirkung</h3>
+      <p>Nenne die Wirkung des Stilmittels</p>
+    </div>
+    <div class="mode-card" onclick="startQuiz('name_from_wirkung')">
+      <div class="icon">&#128269;</div>
+      <h3>Wirkung &rarr; Name</h3>
+      <p>Finde das passende Stilmittel</p>
+    </div>
+    <div class="mode-card" onclick="startQuiz('mixed')">
+      <div class="icon">&#127922;</div>
+      <h3>Gemischt</h3>
+      <p>Alle Fragetypen durcheinander</p>
+    </div>
+  </div>
+  <div class="hint-box" id="hint-box">Alle Stilmittel werden abgefragt. Tippe auf die richtige Antwort unter 4 Optionen.</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="wrap hidden">
+  <div class="progress-meta">
+    <span class="progress-label" id="prog-label">Frage 1 von 10</span>
+    <span class="score-label">&#9733; <span id="score-val">0</span></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-meta">
+      <div class="q-badge" id="q-badge"></div>
+      <div class="q-kategorie" id="q-kategorie"></div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-hint hidden" id="q-hint"></div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback-box" id="feedback"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter &rarr;</button>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="wrap hidden">
+  <div class="trophy" id="trophy">&#127942;</div>
+  <h2 id="result-msg">Super!</h2>
+  <p class="score-info" id="result-info"></p>
+  <div class="wrong-list hidden" id="wrong-list">
+    <h3>Zum Wiederholen:</h3>
+    <div id="wrong-items"></div>
+  </div>
+  <div class="result-btns">
+    <button class="btn-primary" onclick="replay()">Nochmal spielen</button>
+    <button class="btn-secondary" onclick="goHome()">Modus w&auml;hlen</button>
+  </div>
+</div>
+
+<script>
+// ── DATENBASIS ────────────────────────────────────────────────────────────────
+var ALLE = [
+  // BILDLICHKEIT
+  { name: "Metapher",        kat: "Bildlichkeit",    beispiel: "Jemandem das Herz brechen",                          wirkung: "veranschaulicht, verdichtet" },
+  { name: "Vergleich",       kat: "Bildlichkeit",    beispiel: "Er k\u00e4mpft wie ein L\u00f6we",                   wirkung: "veranschaulicht, verbindet" },
+  { name: "Personifikation", kat: "Bildlichkeit",    beispiel: "Die Sonne lacht",                                    wirkung: "verlebendigt, vermenschlicht" },
+  { name: "Symbol",          kat: "Bildlichkeit",    beispiel: "Rose = Liebe",                                       wirkung: "verdichtend, kulturell" },
+  { name: "Allegorie",       kat: "Bildlichkeit",    beispiel: "Sensenmann als Bild f\u00fcr den Tod",               wirkung: "versinnbildlicht Abstraktes" },
+  { name: "Metonymie",       kat: "Bildlichkeit",    beispiel: "Brecht lesen (statt: ein Werk von Brecht lesen)",    wirkung: "verdichtet, ersetzt Begriff durch verwandten" },
+  { name: "Chiffre",         kat: "Bildlichkeit",    beispiel: "JHWH in der hebr\u00e4ischen Bibel",                 wirkung: "verr\u00e4tselt, l\u00e4dt mit Bedeutung auf" },
+  // WORTFIGUREN
+  { name: "Hyperbel",        kat: "Wortfigur",       beispiel: "todernst, fuchsteufelswild",                         wirkung: "\u00fcbertreibt, intensiviert" },
+  { name: "Litotes",         kat: "Wortfigur",       beispiel: "nicht selten, nicht unbekannt",                      wirkung: "hervorhebend durch Untertreibung" },
+  { name: "Periphrase",      kat: "Wortfigur",       beispiel: "Halbg\u00f6tter in Wei\u00df (statt: Arzt)",         wirkung: "umschreibend, charakterisierend" },
+  { name: "Onomatopoesie",   kat: "Wortfigur",       beispiel: "Knall, Paff, Miau, rumpeln",                         wirkung: "lautmalerisch, klangnachahmend" },
+  { name: "Emphase",         kat: "Wortfigur",       beispiel: "Menschen! Menschen! (Schiller)",                     wirkung: "betont, emotional aufgeladen" },
+  // SATZFIGUREN
+  { name: "Ellipse",         kat: "Satzfigur",       beispiel: "Je sp\u00e4ter der Abend, desto sch\u00f6ner die G\u00e4ste", wirkung: "knapp, dramatisch, temporeich" },
+  { name: "Inversion",       kat: "Satzfigur",       beispiel: "In der ungeheuren Weite / Reget keine Welle sich (Goethe)", wirkung: "hervorhebend durch Umstellung" },
+  { name: "Parallelismus",   kat: "Satzfigur",       beispiel: "Hei\u00df die Liebe, kalt der Tod",                  wirkung: "ordnend, rhythmisch" },
+  { name: "Klimax",          kat: "Satzfigur",       beispiel: "Er sei mein Freund, mein Engel, mein Gott (Schiller)", wirkung: "steigernd, eindringlich" },
+  { name: "Akkumulation",    kat: "Satzfigur",       beispiel: "Sonne, Mond und Sterne!",                            wirkung: "veranschaulicht, eindringlich" },
+  { name: "Asyndeton",       kat: "Satzfigur",       beispiel: "Ein Rot, ein Gr\u00fcn, ein Grau vorbeigesendet (Rilke)", wirkung: "temporeich, aufz\u00e4hlend, dr\u00e4ngend" },
+  { name: "Chiasmus",        kat: "Satzfigur",       beispiel: "Die Kunst ist lang \u2013 und kurz ist unser Leben (Goethe)", wirkung: "kreuzend, symmetrisch, pr\u00e4gnant" },
+  { name: "Polysyndeton",    kat: "Satzfigur",       beispiel: "Einigkeit und Recht und Freiheit",                   wirkung: "verlangsamend, aufz\u00e4hlend, feierlich" },
+  { name: "Parataxe",        kat: "Satzfigur",       beispiel: "Am Anfang schuf Gott Himmel und Erde. Und die Erde war w\u00fcst.", wirkung: "klar, direkt, schlicht" },
+  { name: "Hypotaxe",        kat: "Satzfigur",       beispiel: "An einem der letzten Maitage, das Wetter war sommerlich, bog ein Landauer ein (Fontane)", wirkung: "komplex, ausschweifend, detailreich" },
+  // GEDANKENFIGUREN
+  { name: "Antithese",       kat: "Gedankenfigur",   beispiel: "Klein ist der Strauch, gro\u00df ist der Baum",      wirkung: "kontrastierend, gegenüberstellend" },
+  { name: "Ironie",          kat: "Gedankenfigur",   beispiel: "Wir haben\u2019s ja (wenn Geld knapp ist)",          wirkung: "verschl\u00fcsselt, doppelb\u00f6dig" },
+  { name: "Oxymoron",        kat: "Gedankenfigur",   beispiel: "Hassliebe, beredtes Schweigen",                      wirkung: "widerspr\u00fcchlich, spannungserzeugend" },
+  { name: "Paradoxon",       kat: "Gedankenfigur",   beispiel: "Ich wei\u00df, dass ich nichts wei\u00df (Sokrates)", wirkung: "scheinbar widerspr\u00fcchlich, zum Nachdenken" },
+  { name: "Rhetorische Frage", kat: "Gedankenfigur", beispiel: "Wie viele Menschen m\u00fcssen noch sterben?",       wirkung: "appellierend, keine Antwort erwartet" },
+  { name: "Sarkasmus",       kat: "Gedankenfigur",   beispiel: "Gibt\u2019s dein T-Shirt auch in deiner Gr\u00f6\u00dfe?", wirkung: "bei\u00dfend spöttisch, verletzend" },
+  { name: "Katachrese",      kat: "Gedankenfigur",   beispiel: "Tischbein, Arm des Flusses",                         wirkung: "bildlich ersetzend oder bildbrüchig" },
+  // KLANGFIGUREN
+  { name: "Alliteration",    kat: "Klangfigur",      beispiel: "Milch macht m\u00fcde M\u00e4nner munter",           wirkung: "betont, einpr\u00e4gsam, klingend" },
+  { name: "Anapher",         kat: "Klangfigur",      beispiel: "Kein Licht. Kein Ton.",                              wirkung: "verst\u00e4rkend, rhythmisch" },
+  { name: "Repetitio",       kat: "Klangfigur",      beispiel: "O Mutter! Was ist Seligkeit? O Mutter! (B\u00fcrger)", wirkung: "eindringlich, wiederholend" },
+  { name: "Epipher",         kat: "Klangfigur",      beispiel: "Ich fordere Moral, du lebst Moral",                  wirkung: "verst\u00e4rkend am Satzende" },
+  { name: "Tautologie",      kat: "Klangfigur",      beispiel: "voll und ganz, nie und nimmer",                      wirkung: "bekr\u00e4ftigend, redundant" },
+  { name: "Elision",         kat: "Klangfigur",      beispiel: "in ew\u2019gen Tau (statt: ewigen)",                 wirkung: "Metrum erhaltend, klanglich weich" }
+];
+
+var MODES = ["name_from_beispiel", "wirkung_from_name", "name_from_wirkung"];
+var questions = [], qIndex = 0, score = 0, answered = false, currentMode = null, wrongAnswers = [];
+var activeKat = "alle";
+
+function toggleFilter(btn) {
+  var kat = btn.getAttribute("data-kat");
+  document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+  btn.classList.add("active");
+  activeKat = kat;
+  var filtered = activeKat === "alle" ? ALLE : ALLE.filter(function(s) { return s.kat === activeKat; });
+  var hb = document.getElementById("hint-box");
+  hb.textContent = filtered.length + " Stilmittel ausgew\u00e4hlt. Tippe auf die richtige Antwort unter 4 Optionen.";
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function getWrongOptions(correct, field, pool) {
+  var others = pool.filter(function(s) { return s[field] !== correct[field]; });
+  return shuffle(others).slice(0, 3).map(function(s) { return s[field]; });
+}
+
+function buildQ(item, mode, pool) {
+  if (mode === "name_from_beispiel") {
+    return { prompt: "Welches Stilmittel liegt vor?", quote: item.beispiel, hint: null, answer: item.name, options: shuffle([item.name].concat(getWrongOptions(item, "name", pool))), item: item };
+  }
+  if (mode === "wirkung_from_name") {
+    return { prompt: "Was ist die Wirkung?", quote: item.name, hint: item.beispiel, answer: item.wirkung, options: shuffle([item.wirkung].concat(getWrongOptions(item, "wirkung", pool))), item: item };
+  }
+  if (mode === "name_from_wirkung") {
+    return { prompt: "Welches Stilmittel hat diese Wirkung?", quote: item.wirkung, hint: null, answer: item.name, options: shuffle([item.name].concat(getWrongOptions(item, "name", pool))), item: item };
+  }
+}
+
+function startQuiz(mode) {
+  var pool = activeKat === "alle" ? ALLE : ALLE.filter(function(s) { return s.kat === activeKat; });
+  if (pool.length < 4) { alert("Bitte w\u00e4hle eine Kategorie mit mindestens 4 Stilmitteln."); return; }
+  currentMode = mode;
+  var shuffled = shuffle(pool);
+  questions = shuffled.map(function(item) {
+    var m = mode === "mixed" ? MODES[Math.floor(Math.random() * MODES.length)] : mode;
+    return buildQ(item, m, pool);
+  });
+  qIndex = 0; score = 0; answered = false; wrongAnswers = [];
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = questions[qIndex];
+  var total = questions.length;
+  document.getElementById("prog-label").textContent = "Frage " + (qIndex + 1) + " von " + total;
+  document.getElementById("score-val").textContent = score;
+  document.getElementById("prog-fill").style.width = (qIndex / total * 100) + "%";
+  document.getElementById("q-badge").textContent = q.prompt;
+  document.getElementById("q-kategorie").textContent = q.item.kat;
+  document.getElementById("q-text").textContent = q.quote;
+  var hint = document.getElementById("q-hint");
+  if (q.hint) { hint.textContent = "Beispiel: " + q.hint; hint.classList.remove("hidden"); }
+  else { hint.classList.add("hidden"); }
+  var grid = document.getElementById("options-grid");
+  grid.innerHTML = "";
+  q.options.forEach(function(opt) {
+    var btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.addEventListener("click", function() { selectAnswer(opt, btn); });
+    grid.appendChild(btn);
+  });
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("feedback").className = "feedback-box";
+  document.getElementById("next-btn").classList.remove("show");
+  answered = false;
+}
+
+function selectAnswer(chosen, btn) {
+  if (answered) return;
+  answered = true;
+  var q = questions[qIndex];
+  var correct = chosen === q.answer;
+  document.querySelectorAll(".opt-btn").forEach(function(b) {
+    b.classList.add("locked");
+    if (b.textContent === q.answer) b.classList.add("correct");
+    else if (b === btn && !correct) b.classList.add("wrong");
+  });
+  if (correct) { score++; document.getElementById("score-val").textContent = score; }
+  else { wrongAnswers.push({ item: q.item, chosen: chosen, answer: q.answer }); }
+  var fb = document.getElementById("feedback");
+  fb.style.display = "block";
+  if (correct) { fb.className = "feedback-box correct"; fb.textContent = "\u2713 Richtig!"; }
+  else { fb.className = "feedback-box wrong"; fb.textContent = "\u2717 Richtig w\u00e4re: \u201e" + q.answer + "\u201c"; }
+  document.getElementById("prog-fill").style.width = ((qIndex + 1) / questions.length * 100) + "%";
+  var nb = document.getElementById("next-btn");
+  nb.textContent = (qIndex + 1 >= questions.length) ? "Auswertung \u2192" : "Weiter \u2192";
+  nb.classList.add("show");
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) { showResult(); } else { renderQuestion(); }
+}
+
+function showResult() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  var pct = Math.round(score / questions.length * 100);
+  var emojis = ["\uD83D\uDCAA", "\uD83D\uDCAA", "\uD83D\uDCDA", "\uD83D\uDC4D", "\uD83C\uDFC6"];
+  var msgs = ["Nicht aufgeben!", "Nicht aufgeben!", "Noch \u00fcben!", "Gut gemacht!", "Perfekt!"];
+  var idx = pct === 100 ? 4 : pct >= 70 ? 3 : pct >= 40 ? 2 : 1;
+  document.getElementById("trophy").textContent = emojis[idx];
+  document.getElementById("result-msg").textContent = msgs[idx];
+  document.getElementById("result-info").textContent = score + " von " + questions.length + " Fragen richtig (" + pct + " %)";
+  var wl = document.getElementById("wrong-list");
+  if (wrongAnswers.length > 0) {
+    wl.classList.remove("hidden");
+    document.getElementById("wrong-items").innerHTML = wrongAnswers.map(function(w) {
+      return '<div class="wrong-item">'
+        + '<div class="sm-name">' + w.item.name + '</div>'
+        + '<div class="sm-kat">' + w.item.kat + '</div>'
+        + '<div class="sm-bsp">' + w.item.beispiel + '</div>'
+        + '<div class="sm-wkng">Wirkung: ' + w.item.wirkung + '</div>'
+        + '<div class="sm-chosen">Deine Antwort: ' + w.chosen + '</div>'
+        + '</div>';
+    }).join("");
+  } else { wl.classList.add("hidden"); }
+}
+
+function replay() { startQuiz(currentMode); }
+function goHome() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
